@@ -1,0 +1,35 @@
+name: Build AtmoPackUpdater (Latest libnx)
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    container:
+      image: devkitpro/devkita64:latest
+    steps:
+      - name: Checkout repository with submodules
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Update devkitPro and install dependencies
+        run: |
+          dkp-pacman -Syu --noconfirm
+          dkp-pacman -S --noconfirm devkitARM switch-curl switch-zlib switch-glfw switch-mesa switch-glm
+
+      - name: Build payload, forwarder, and NRO
+        run: |
+          mkdir -p resources/payload resources/forwarder
+          make -C amssu-rcm
+          make -C amssu-forwarder
+          cp amssu-rcm/output/ams_rcm.bin resources/payload/ams_rcm.bin
+          cp amssu-forwarder/amssu-forwarder.nro resources/forwarder/amssu-forwarder.nro
+          make
+
+      - name: Upload NRO artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: AtmoPackUpdater-nro
+          path: "*.nro"
