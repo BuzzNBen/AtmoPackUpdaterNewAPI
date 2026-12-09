@@ -9,8 +9,11 @@ jobs:
     container:
       image: devkitpro/devkita64:latest
     steps:
+      - name: Trust workspace directory in Git
+        run: git config --global --add safe.directory '*'
+
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: Initialize public submodules over HTTPS
         run: |
