@@ -9,14 +9,10 @@ jobs:
     container:
       image: devkitpro/devkita64:latest
     steps:
-      - name: Trust workspace directory in Git
-        run: git config --global --add safe.directory '*'
-
-      - name: Checkout repository
-        uses: actions/checkout@v5
-
-      - name: Initialize public submodules over HTTPS
+      - name: Clone repository and submodules
         run: |
+          git clone --depth 1 "${{ github.server_url }}/${{ github.repository }}.git" repo
+          cd repo
           if [ -f .gitmodules ]; then
             sed -i 's|git@github.com:|https://github.com/|g' .gitmodules
             sed -i 's|git://github.com/|https://github.com/|g' .gitmodules
@@ -30,6 +26,7 @@ jobs:
           dkp-pacman -S --noconfirm devkitARM switch-curl switch-zlib switch-glfw switch-mesa switch-glm
 
       - name: Build payload, forwarder, and NRO
+        working-directory: repo
         run: |
           mkdir -p resources/payload resources/forwarder
           make -C amssu-rcm
@@ -42,4 +39,4 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: AtmoPackUpdater-nro
-          path: "*.nro"
+          path: repo/*.nro
