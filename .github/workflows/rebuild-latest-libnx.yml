@@ -9,10 +9,17 @@ jobs:
     container:
       image: devkitpro/devkita64:latest
     steps:
-      - name: Checkout repository with submodules
+      - name: Checkout repository
         uses: actions/checkout@v4
-        with:
-          submodules: recursive
+
+      - name: Initialize public submodules over HTTPS
+        run: |
+          if [ -f .gitmodules ]; then
+            sed -i 's|git@github.com:|https://github.com/|g' .gitmodules
+            sed -i 's|git://github.com/|https://github.com/|g' .gitmodules
+            git submodule sync
+            git submodule update --init --recursive || true
+          fi
 
       - name: Update devkitPro and install dependencies
         run: |
